@@ -11,3 +11,7 @@ __pycache__/
 # Editors
 .vscode/
 *.swp
+
+# macOS / clangd (local paths)
+.DS_Store
+.clangd
