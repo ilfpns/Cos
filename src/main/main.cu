@@ -39,7 +39,7 @@ __host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frames) {
     std::memcpy(hostIn[k], &frames[i * n * 3], n * 3);
 
     cudaMemcpyAsync(devIn[k], hostIn[k], n * 3, cudaMemcpyHostToDevice, streams[k]);
-    firstKernel <<<block, THREAD, 0, streams[k]>>> (devIn[k], devOut[k], n);
+    imageFilterKernel <<<block, THREAD, 0, streams[k]>>> (devIn[k], devOut[k], n);
     cudaMemcpyAsync(hostOut[k], devOut[k], n, cudaMemcpyDeviceToHost, streams[k]);
   }
 
