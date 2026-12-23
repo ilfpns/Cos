@@ -1,47 +1,60 @@
 #include "main.hpp"
 #include "deviceFunc/stream.cuh"
-#include <cuda_runtime.h>
-#include <cuda_runtime_api.h>
-#include <chrono>
-#include <vector>
+
+static void createStream(cudaStream_t* streams, int count) {
+  for (int i = 0; i < count; i++) {
+    cudaStreamCreate(&streams[i]);
+  }
+}
 
 __host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frame) {
-  cudaStream_t mainStream;
+  cudaStream_t streams[STREAM_COUNT];
 
   int n = WIDTH * HEIGHT;
   int block = (n + THREAD - 1) / THREAD;
 
-  uint8_t *hostIn, *hostOut, *devIn, *devOut;
-  cudaMallocHost(&hostIn, n * 3);
-  cudaMallocHost(&hostOut, n * 3);
+  uint8_t *hostIn[STREAM_COUNT], *hostOut[STREAM_COUNT];
+  uint8_t *devIn[STREAM_COUNT], *devOut[STREAM_COUNT];
 
-  cudaMalloc(&devIn, n * 3);
-  cudaMalloc(&devOut, n * 3);
+  for (int i = 0; i < STREAM_COUNT; i++) {
+    cudaMallocHost(&hostIn[i], n * 3);
+    cudaMallocHost(&hostOut[i], n);
+    cudaMalloc(&devIn[i], n * 3);
+    cudaMalloc(&devOut[i], n);
 
-  cudaMemcpy(hostIn, frame.data(), n * 3, cudaMemcpyHostToHost);
+    cudaMemcpy(hostIn[i], frame.data(), n * 3, cudaMemcpyHostToHost);
+  }
 
-  cudaStreamCreate(&mainStream);
-
+  createStream(streams, STREAM_COUNT);
   auto start = std::chrono::steady_clock::now();
-  cudaMemcpyAsync(devIn, hostIn, n * 3, cudaMemcpyHostToDevice, mainStream);
-  firstKernel <<<block, THREAD, 0, mainStream>>> (devIn, devOut, n);
 
-  cudaMemcpyAsync(hostOut,devOut, n * 3, cudaMemcpyDeviceToHost, mainStream);
+  for (int i = 0; i < STREAM_COUNT; i++) {
+    cudaMemcpyAsync(devIn[i], hostIn[i], n * 3, cudaMemcpyHostToDevice, streams[i]);
+    firstKernel <<<block, THREAD, 0, streams[i]>>> (devIn[i], devOut[i], n);
+    cudaMemcpyAsync(hostOut[i], devOut[i], n, cudaMemcpyDeviceToHost, streams[i]);
+  }
 
-  cudaStreamSynchronize(mainStream);
+  for (int i = 0; i < STREAM_COUNT; i++) {
+    cudaStreamSynchronize(streams[i]);
+  }
+
   auto end = std::chrono::steady_clock::now();
   std::chrono::duration<double, std::milli> elapsed = end - start;
 
   std::cout << "GPU: " << elapsed.count() << " ms" << std::endl;
-  std::cout << "Result : " << (int)hostOut[0] << std::endl;
+  for (int i = 0; i < STREAM_COUNT; i++) {
+    std::cout << "Result " << i << " : " << (int)hostOut[i][0] << std::endl;
+  }
 
-  std::vector<uint8_t> result(hostOut, hostOut + n);
-  cudaStreamDestroy(mainStream);
+  std::vector<uint8_t> result(hostOut[0], hostOut[0] + n);
 
-  cudaFreeHost(hostIn);
-  cudaFreeHost(hostOut);
-  cudaFree(devIn);
-  cudaFree(devOut);
+  for (int i = 0; i < STREAM_COUNT; i++) {
+    cudaStreamDestroy(streams[i]);
+    cudaFreeHost(hostIn[i]);
+    cudaFreeHost(hostOut[i]);
+    cudaFree(devIn[i]);
+    cudaFree(devOut[i]);
+  }
 
   std::cout << "Main core func ended" << std::endl;
   return result;

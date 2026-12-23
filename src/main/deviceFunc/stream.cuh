@@ -5,4 +5,5 @@
 
 __global__ void firstKernel(uint8_t* deviceInMem, uint8_t* deviceOutMem, int num);
 
+
 #endif
