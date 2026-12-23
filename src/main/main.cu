@@ -2,6 +2,7 @@
 #include "deviceFunc/stream.cuh"
 #include <cuda_runtime.h>
 #include <cuda_runtime_api.h>
+#include <chrono>
 #include <vector>
 
 __host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frame) {
@@ -20,12 +21,18 @@ __host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frame) {
   cudaMemcpy(hostIn, frame.data(), n * 3, cudaMemcpyHostToHost);
 
   cudaStreamCreate(&mainStream);
+
+  auto start = std::chrono::steady_clock::now();
   cudaMemcpyAsync(devIn, hostIn, n * 3, cudaMemcpyHostToDevice, mainStream);
   firstKernel <<<block, THREAD, 0, mainStream>>> (devIn, devOut, n);
 
   cudaMemcpyAsync(hostOut,devOut, n * 3, cudaMemcpyDeviceToHost, mainStream);
 
   cudaStreamSynchronize(mainStream);
+  auto end = std::chrono::steady_clock::now();
+  std::chrono::duration<double, std::milli> elapsed = end - start;
+
+  std::cout << "GPU: " << elapsed.count() << " ms" << std::endl;
   std::cout << "Result : " << (int)hostOut[0] << std::endl;
 
   std::vector<uint8_t> result(hostOut, hostOut + n);
