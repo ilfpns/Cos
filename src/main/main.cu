@@ -8,7 +8,7 @@ __host__ void hostCore() {
   int block = (n + THREAD - 1) / THREAD;
 
   cudaStreamCreate(&mainStream);
-  firstKernel <<<block, 256, 0, mainStream>>> ();
+  firstKernel <<<block, THREAD, 0, mainStream>>> ();
 
   cudaStreamSynchronize(mainStream);
   cudaStreamDestroy(mainStream);
