@@ -4,7 +4,7 @@
 #include <cuda_runtime_api.h>
 #include <vector>
 
-__host__ void hostCore(const std::vector<uint8_t>& frame) {
+__host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frame) {
   cudaStream_t mainStream;
 
   int n = WIDTH * HEIGHT;
@@ -28,6 +28,7 @@ __host__ void hostCore(const std::vector<uint8_t>& frame) {
   cudaStreamSynchronize(mainStream);
   std::cout << "Result : " << (int)hostOut[0] << std::endl;
 
+  std::vector<uint8_t> result(hostOut, hostOut + n);
   cudaStreamDestroy(mainStream);
 
   cudaFreeHost(hostIn);
@@ -36,11 +37,26 @@ __host__ void hostCore(const std::vector<uint8_t>& frame) {
   cudaFree(devOut);
 
   std::cout << "Main core func ended" << std::endl;
+  return result;
 }
 
 int main() {
-    std::vector<uint8_t> frame(WIDTH * HEIGHT * 3, 128);
-    hostCore(frame);
+  std::vector<uint8_t> frame(WIDTH * HEIGHT * 3);
+  std::ifstream in("input.rgb", std::ios::binary);
+  in.read((char*)frame.data(), frame.size());
+  if (!in) {
+    std::cout << "input.rgb read failed" << std::endl;
+    return 1;
+  }
+
+  std::vector<uint8_t> result = hostCore(frame);
+
+  std::ofstream out("output.gray", std::ios::binary);
+  out.write((char*)result.data(), result.size());
+  if (!out) {
+    std::cout << "output.gray write failed" << std::endl;
+    return 1;
+  }
 
   return 0;
 }

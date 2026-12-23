@@ -2,6 +2,7 @@
 #define MAINHPP
 
 #include <iostream>
+#include <fstream>
 #include <cuda_runtime.h>
 #include <vector>
 #include <cstdint>
@@ -11,6 +12,6 @@
 #define HEIGHT 1080
 #define THREAD 256
 
-__host__ void hostCore(const std::vector<uint8_t>& frame);
+__host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frame);
 
 #endif

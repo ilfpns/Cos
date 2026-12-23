@@ -15,3 +15,7 @@ __pycache__/
 # macOS / clangd (local paths)
 .DS_Store
 .clangd
+
+# image data
+*.rgb
+*.gray
