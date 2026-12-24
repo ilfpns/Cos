@@ -15,12 +15,14 @@ __host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frames) {
 
   uint8_t *hostIn[STREAM_COUNT], *hostOut[STREAM_COUNT];
   uint8_t *devIn[STREAM_COUNT], *devOut[STREAM_COUNT];
+  float *devTemp[STREAM_COUNT];
 
   for (int i = 0; i < STREAM_COUNT; i++) {
     cudaMallocHost(&hostIn[i], n * 3);
     cudaMallocHost(&hostOut[i], n);
     cudaMalloc(&devIn[i], n * 3);
     cudaMalloc(&devOut[i], n);
+    cudaMalloc(&devTemp[i], n * sizeof(float));
   }
 
   createStream(streams, STREAM_COUNT);
@@ -39,7 +41,8 @@ __host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frames) {
     std::memcpy(hostIn[k], &frames[i * n * 3], n * 3);
 
     cudaMemcpyAsync(devIn[k], hostIn[k], n * 3, cudaMemcpyHostToDevice, streams[k]);
-    imageFilterKernel <<<block, THREAD, 0, streams[k]>>> (devIn[k], devOut[k], n);
+    horizontalKernel <<<block, THREAD, 0, streams[k]>>> (devIn[k], devTemp[k], n);
+    verticalKernel <<<block, THREAD, 0, streams[k]>>> (devTemp[k], devOut[k], n);
     cudaMemcpyAsync(hostOut[k], devOut[k], n, cudaMemcpyDeviceToHost, streams[k]);
   }
 
@@ -61,6 +64,7 @@ __host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frames) {
     cudaFreeHost(hostOut[i]);
     cudaFree(devIn[i]);
     cudaFree(devOut[i]);
+    cudaFree(devTemp[i]);
   }
 
   std::cout << "Main core func ended" << std::endl;
