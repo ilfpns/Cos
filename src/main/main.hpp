@@ -19,6 +19,4 @@
 #define FRAME_COUNT 10
 #define BLUR_RADIUS 5
 
-__host__ std::vector<uint8_t> hostCore(const std::vector<uint8_t>& frames);
-
 #endif
