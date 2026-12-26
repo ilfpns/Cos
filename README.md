@@ -1,6 +1,6 @@
 # COS
 
-**CUDA stream을 겹쳐 돌려 1920×1080 영상을 처리하는 파이프라인**입니다. 여러 프레임의 복사와 연산을 동시에 진행해 GPU가 쉬는 시간을 줄입니다. 지금은 파일로 받은 프레임을 흑백 블러로 처리하며, 이후 ROS2 카메라 노드와 Jetson Orin Nano로 옮기는 것이 목표입니다.
+**CUDA stream을 겹쳐 돌려 1920×1080 영상을 처리하는 파이프라인**입니다. 여러 프레임의 복사와 연산을 동시에 진행해 GPU 대기 시간을 줄입니다. 지금은 파일로 받은 프레임을 흑백 블러로 처리하며, 이후 ROS2 카메라 노드와 Jetson Orin Nano로 옮기는 것이 목표입니다.
 
 ![C++](https://img.shields.io/badge/C++-20-00599C?style=flat-square&logo=cplusplus&logoColor=white)
 ![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?style=flat-square&logo=nvidia&logoColor=white)
