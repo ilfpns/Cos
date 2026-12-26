@@ -10,6 +10,8 @@
 
 ## 구조
 
+[![COS 블러 파이프라인 구조](docs/architecture.png)](docs/architecture.pdf)
+
 프레임 `i`는 `i % 3`번 stream이 맡고, 각 stream은 아래 순서로 처리합니다.
 
 ```
