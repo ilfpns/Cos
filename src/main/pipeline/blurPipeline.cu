@@ -1,6 +1,6 @@
 #include "blurPipeline.hpp"
 
-std::vector<uint8_t> BlurPipeline::process(const std::vector<uint8_t>& frames) {
+std::vector<uint8_t> BlurPipeline::process(const std::vector<uint8_t>& frames, std::function<void(int, const uint8_t*)> onFrame) {
     int n = WIDTH * HEIGHT;
     std::vector<uint8_t> result(n * FRAME_COUNT);
 
@@ -11,6 +11,7 @@ std::vector<uint8_t> BlurPipeline::process(const std::vector<uint8_t>& frames) {
 
         if (i >= STREAM_COUNT) {
             streams[k].wait(&result[(i - STREAM_COUNT) * n]);
+            onFrame(i - STREAM_COUNT, &result[(i - STREAM_COUNT) * n]);
         }
 
         streams[k].submit(&frames[i * n * 3]);
@@ -18,6 +19,7 @@ std::vector<uint8_t> BlurPipeline::process(const std::vector<uint8_t>& frames) {
 
     for (int i = FRAME_COUNT - STREAM_COUNT; i < FRAME_COUNT; i++) {
         streams[i % STREAM_COUNT].wait(&result[i * n]);
+        onFrame(i, &result[i * n]);
     }
 
     auto end = std::chrono::steady_clock::now();
