@@ -1,5 +1,6 @@
 #include "main.hpp"
 #include "deviceFunc/stream.cuh"
+#include "pipeline/framestream.hpp"
 
 static void createStream(cudaStream_t* streams, int count) {
   for (int i = 0; i < count; i++) {
