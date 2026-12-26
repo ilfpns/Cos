@@ -21,7 +21,6 @@
 #define HEIGHT 1080
 #define THREAD 256
 #define STREAM_COUNT 3
-#define FRAME_COUNT 10
 #define BLUR_RADIUS 5
 
 #endif
