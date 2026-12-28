@@ -16,7 +16,7 @@ find_package(CUDAToolkit REQUIRED)
 find_package(Threads REQUIRED)
 
 # src 아래의 .cpp / .cu 를 전부 자동으로 포함
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp src/*.cu)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/main/*.cpp src/main/*.cu)
 
 add_executable(CUDA_ROS2 ${SOURCES})
 
