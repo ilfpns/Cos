@@ -41,6 +41,11 @@ class cpu : public rclcpp::Node {
     vertical(temp_.data(), out->data.data());
 
     pub_->publish(std::move(out));
+
+    count_++;
+    RCLCPP_INFO_THROTTLE(get_logger(), *get_clock(), 1000,
+                         "%d frames, latency %.1f ms", count_,
+                         (now() - in.header.stamp).seconds() * 1000);
   }
 
   void horizontal(const uint8_t* in, float* temp) {
@@ -81,6 +86,7 @@ class cpu : public rclcpp::Node {
   }
 
   std::vector<float> temp_;
+  int count_ = 0;
   rclcpp::Subscription<Image>::SharedPtr sub_;
   rclcpp::Publisher<Image>::SharedPtr pub_;
 };

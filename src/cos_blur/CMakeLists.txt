@@ -6,7 +6,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wall;-Wextra;-Wpedantic>")
 endif()
 
 # find dependencies
@@ -21,6 +21,33 @@ add_executable(cpuCompute src/cpuCompute.cpp)
 ament_target_dependencies(cpuCompute rclcpp sensor_msgs)
 
 install(TARGETS camera cpuCompute DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
+
+include(CheckLanguage)
+check_language(CUDA)
+if(CMAKE_CUDA_COMPILER)
+  set(CMAKE_CUDA_STANDARD 20)
+  set(CMAKE_CUDA_STANDARD_REQUIRED ON)
+  enable_language(CUDA)
+  find_package(CUDAToolkit REQUIRED)
+
+  set(CMAKE_CUDA_RUNTIME_LIBRARY Shared)
+  set(CUDA_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../main)
+  add_library(blurCore STATIC
+    ${CUDA_DIR}/pipeline/frameStream.cu
+    ${CUDA_DIR}/deviceFunc/stream.cu)
+  target_include_directories(blurCore PUBLIC ${CUDA_DIR})
+  target_link_libraries(blurCore CUDA::cudart)
+
+  foreach(node gpuCompute gpuWorker)
+    add_executable(${node} src/${node}.cpp)
+    ament_target_dependencies(${node} rclcpp sensor_msgs)
+    target_link_libraries(${node} blurCore)
+  endforeach()
+  install(TARGETS gpuCompute gpuWorker DESTINATION lib/${PROJECT_NAME})
+else()
+  message(STATUS "CUDA not found, skipping GPU nodes")
+endif()
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
