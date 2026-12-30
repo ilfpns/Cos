@@ -20,7 +20,10 @@ ament_target_dependencies(camera rclcpp sensor_msgs)
 add_executable(cpuCompute src/cpuCompute.cpp)
 ament_target_dependencies(cpuCompute rclcpp sensor_msgs)
 
-install(TARGETS camera cpuCompute DESTINATION lib/${PROJECT_NAME})
+add_executable(measure src/measure.cpp)
+ament_target_dependencies(measure rclcpp sensor_msgs)
+
+install(TARGETS camera cpuCompute measure DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 
 include(CheckLanguage)
