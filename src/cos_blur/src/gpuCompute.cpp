@@ -1,5 +1,6 @@
 #include <functional>
 #include <stdexcept>
+#include "header/blurTime.hpp"
 #include "header/imageQos.hpp"
 #include "main.hpp"
 #include "pipeline/framestream.hpp"
@@ -37,8 +38,10 @@ class gpu : public rclcpp::Node {
     out->step = WIDTH;
     out->data.resize(WIDTH * HEIGHT);
 
+    auto start = BlurTime::Clock::now();
     stream_.submit(in.data.data());
     stream_.wait(out->data.data());
+    auto end = BlurTime::Clock::now();
 
     cudaError_t error = cudaGetLastError();
     if (error != cudaSuccess) {
@@ -46,10 +49,12 @@ class gpu : public rclcpp::Node {
       return;
     }
 
+    blurTime_.add(start, end);
     pub_->publish(std::move(out));
   }
 
   FrameStream stream_;
+  BlurTime blurTime_{get_logger()};
   rclcpp::Subscription<Image>::SharedPtr sub_;
   rclcpp::Publisher<Image>::SharedPtr pub_;
 };

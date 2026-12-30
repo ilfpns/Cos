@@ -9,7 +9,8 @@ class Camera : public rclcpp::Node {
       RCLCPP_ERROR(get_logger(), "cannot open %s", path.c_str());
     }
     pub_ = create_publisher<Image>("image_raw", imageQos());
-    timer_ = create_wall_timer(std::chrono::milliseconds(33), [this]() {
+    auto period = declare_parameter<int>("period_ms", 33);
+    timer_ = create_wall_timer(std::chrono::milliseconds(period), [this]() {
       onTimer();
     });
   }
@@ -33,6 +34,7 @@ class Camera : public rclcpp::Node {
       }
     }
 
+    msg->header.frame_id = std::to_string(count_++);
     msg->header.stamp = now();
     pub_->publish(std::move(msg));
   }
@@ -42,6 +44,7 @@ class Camera : public rclcpp::Node {
     return bool(file_);
   }
 
+  int count_ = 0;
   std::ifstream file_;
   rclcpp::Publisher<Image>::SharedPtr pub_;
   rclcpp::TimerBase::SharedPtr timer_;

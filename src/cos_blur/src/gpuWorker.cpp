@@ -1,4 +1,5 @@
 #include <stdexcept>
+#include "header/blurTime.hpp"
 #include "header/imageQos.hpp"
 #include "main.hpp"
 #include "pipeline/framestream.hpp"
@@ -80,6 +81,7 @@ class gpuWorker : public rclcpp::Node {
   void push(const Image& in) {
     int slot = pushed_ % STREAM_COUNT;
     headers_[slot] = in.header;
+    starts_[slot] = BlurTime::Clock::now();
     streams_[slot].submit(in.data.data());
     errors_[slot] = cudaGetLastError();
     pushed_++;
@@ -97,6 +99,7 @@ class gpuWorker : public rclcpp::Node {
     out->step = WIDTH;
     out->data.resize(WIDTH * HEIGHT);
     streams_[slot].wait(out->data.data());
+    auto end = BlurTime::Clock::now();
 
     cudaError_t error = cudaGetLastError();
     if (errors_[slot] != cudaSuccess) {
@@ -107,12 +110,15 @@ class gpuWorker : public rclcpp::Node {
       return;
     }
 
+    blurTime_.add(starts_[slot], end);
     pub_->publish(std::move(out));
   }
 
   FrameStream streams_[STREAM_COUNT];
   std_msgs::msg::Header headers_[STREAM_COUNT];
   cudaError_t errors_[STREAM_COUNT];
+  BlurTime::Clock::time_point starts_[STREAM_COUNT];
+  BlurTime blurTime_{get_logger()};
   int pushed_ = 0;
   int popped_ = 0;
 

@@ -3,6 +3,7 @@
 
 #include <functional>
 #include <vector>
+#include "blurTime.hpp"
 #include "imageQos.hpp"
 
 constexpr int WIDTH = 1920;
@@ -37,8 +38,10 @@ class cpu : public rclcpp::Node {
     out->step = WIDTH;
     out->data.resize(WIDTH * HEIGHT);
 
+    auto start = BlurTime::Clock::now();
     horizontal(in.data.data(), temp_.data());
     vertical(temp_.data(), out->data.data());
+    blurTime_.add(start, BlurTime::Clock::now());
 
     pub_->publish(std::move(out));
 
@@ -87,6 +90,7 @@ class cpu : public rclcpp::Node {
 
   std::vector<float> temp_;
   int count_ = 0;
+  BlurTime blurTime_{get_logger()};
   rclcpp::Subscription<Image>::SharedPtr sub_;
   rclcpp::Publisher<Image>::SharedPtr pub_;
 };
