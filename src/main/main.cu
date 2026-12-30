@@ -1,69 +1,29 @@
 #include "main.hpp"
-#include "pipeline/blurPipeline.hpp"
-#include <memory>
-#include <mutex>
-#include <queue>
+#include "pipeline/blurWorker.hpp"
 
 int main() {
   int n = WIDTH * HEIGHT;
-  std::queue<std::vector<uint8_t>> mainTaskQueue;
-  std::mutex queueMutex;
-  std::condition_variable consumerThread;
-  bool finished = false;
-
   std::vector<uint8_t> result;
   int doneCount = 0;
   auto onFrame = [&](int index, const uint8_t* image) {
       result.insert(result.end(), image, image + n);
       doneCount++;
   };
-  auto pipeline = std::make_unique<BlurPipeline>(onFrame);
+  BlurWorker blur(onFrame);
 
   auto start = std::chrono::steady_clock::now();
 
-  std::thread t([&]() {
-      std::ifstream in("input.rgb", std::ios::binary);
-
-      while (true) {
-        std::vector<uint8_t> frame(n * 3);
-        in.read((char*)frame.data(), frame.size());
-        if (!in) {
-          break;
-        }
-
-        std::lock_guard<std::mutex> lock(queueMutex);
-        // Avoid unnecessary copies (move)
-        mainTaskQueue.push(std::move(frame));
-        consumerThread.notify_one();
-      }
-
-      std::lock_guard<std::mutex> lock(queueMutex);
-      finished = true;
-      consumerThread.notify_one();
-  });
-
+  std::ifstream in("input.rgb", std::ios::binary);
   while (true) {
-    std::unique_lock<std::mutex> lock(queueMutex);
-    if (mainTaskQueue.empty()) {
-      lock.unlock();
-      pipeline->flush();
-      lock.lock();
-    }
-
-    consumerThread.wait(lock, [&]() {
-        return !mainTaskQueue.empty() || finished;
-    });
-    if (mainTaskQueue.empty()) {
+    std::vector<uint8_t> frame(n * 3);
+    in.read((char*)frame.data(), frame.size());
+    if (!in) {
       break;
     }
 
-    std::vector<uint8_t> frame = std::move(mainTaskQueue.front());
-    mainTaskQueue.pop();
-    lock.unlock();
-
-    pipeline->push(frame.data());
+    blur.push(std::move(frame));
   }
-  t.join();
+  blur.finish();
 
   auto end = std::chrono::steady_clock::now();
   std::chrono::duration<double, std::milli> elapsed = end - start;
