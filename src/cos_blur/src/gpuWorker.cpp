@@ -81,6 +81,7 @@ class gpuWorker : public rclcpp::Node {
   void push(const Image& in) {
     int slot = pushed_ % STREAM_COUNT;
     headers_[slot] = in.header;
+    waitTime_.add((now() - in.header.stamp).seconds() * 1000);
     starts_[slot] = BlurTime::Clock::now();
     streams_[slot].submit(in.data.data());
     errors_[slot] = cudaGetLastError();
@@ -119,6 +120,7 @@ class gpuWorker : public rclcpp::Node {
   cudaError_t errors_[STREAM_COUNT];
   BlurTime::Clock::time_point starts_[STREAM_COUNT];
   BlurTime blurTime_{get_logger()};
+  BlurTime waitTime_{get_logger(), "wait"};
   int pushed_ = 0;
   int popped_ = 0;
 

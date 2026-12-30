@@ -38,6 +38,7 @@ class gpu : public rclcpp::Node {
     out->step = WIDTH;
     out->data.resize(WIDTH * HEIGHT);
 
+    waitTime_.add((now() - in.header.stamp).seconds() * 1000);
     auto start = BlurTime::Clock::now();
     stream_.submit(in.data.data());
     stream_.wait(out->data.data());
@@ -55,6 +56,7 @@ class gpu : public rclcpp::Node {
 
   FrameStream stream_;
   BlurTime blurTime_{get_logger()};
+  BlurTime waitTime_{get_logger(), "wait"};
   rclcpp::Subscription<Image>::SharedPtr sub_;
   rclcpp::Publisher<Image>::SharedPtr pub_;
 };
