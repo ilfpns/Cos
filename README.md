@@ -125,3 +125,7 @@ int main() {
 ## 라이선스
 
 [MIT](LICENSE)
+
+---
+
+COS를 만들며 공부한 내용과 회고는 [TIL](https://sky-flame-36c.notion.site/TIL-4479cbe3309080469adbd705dda8378b)에 정리했습니다.
