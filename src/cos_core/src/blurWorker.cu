@@ -1,8 +1,8 @@
 #include <cos_core/blurWorker.hpp>
 #include <stdexcept>
 
-BlurWorker::BlurWorker(const BlurConfig& config, OnFrame onFrame)
-    : pipeline(config, std::move(onFrame)),
+BlurWorker::BlurWorker(const BlurConfig& config, OnFrame onFrame, KernelFn kernel)
+    : pipeline(config, std::move(onFrame), std::move(kernel)),
       frameSize(config.width * config.height * 3),
       queueLimit(config.queueLimit),
       worker(&BlurWorker::run, this) {

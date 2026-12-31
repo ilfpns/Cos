@@ -22,11 +22,11 @@ static void validate(const BlurConfig& config) {
     }
 }
 
-BlurPipeline::BlurPipeline(const BlurConfig& config, OnFrame onFrame)
+BlurPipeline::BlurPipeline(const BlurConfig& config, OnFrame onFrame, KernelFn kernel)
     : config(config), onFrame(std::move(onFrame)) {
     validate(config);
     for (int i = 0; i < config.streamCount; i++) {
-        streams.push_back(std::make_unique<FrameStream>(config));
+        streams.push_back(std::make_unique<FrameStream>(config, kernel));
     }
     ids.resize(config.streamCount);
 }

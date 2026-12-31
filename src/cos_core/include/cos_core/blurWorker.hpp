@@ -12,7 +12,7 @@
 
 class BlurWorker {
     public:
-        BlurWorker(const BlurConfig& config, OnFrame onFrame);
+        BlurWorker(const BlurConfig& config, OnFrame onFrame, KernelFn kernel = nullptr);
         ~BlurWorker();
         BlurWorker(const BlurWorker&) = delete;
         BlurWorker& operator=(const BlurWorker&) = delete;

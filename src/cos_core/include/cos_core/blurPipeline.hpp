@@ -6,6 +6,7 @@
 #include <memory>
 #include <vector>
 #include "blurConfig.hpp"
+#include "gpuFrame.hpp"
 
 class FrameStream;
 
@@ -13,7 +14,7 @@ using OnFrame = std::function<void(uint64_t, std::vector<uint8_t>)>;
 
 class BlurPipeline {
     public:
-        BlurPipeline(const BlurConfig& config, OnFrame onFrame);
+        BlurPipeline(const BlurConfig& config, OnFrame onFrame, KernelFn kernel = nullptr);
         ~BlurPipeline();
 
         void push(uint64_t id, const uint8_t* frame);
