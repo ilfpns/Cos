@@ -16,6 +16,7 @@
 - End-to-end latency runs from the camera's timestamp on the image until the result reaches the `measure` node.
 - Processing time covers only the blur on the CPU, but also includes time spent waiting in the queue on the GPU.
 - The CPU values were measured before the library was split out. The blur code has not changed since.
+- With a 1920×1080 mp4 at a 33ms period, end-to-end latency p50 is also 4.7ms. Video decoding time is not included.
 
 ## The bottleneck was copying, not computing
 

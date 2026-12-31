@@ -24,8 +24,7 @@
 
 <br>
 
-COS는 1920×1080 영상을 CUDA로 블러 처리하는 ROS2 파이프라인입니다. 카메라와 GPU 노드를 한 프로세스에 두어 둘 사이에서 이미지를 복사하지 않고 빠르게 처리합니다. 
-\n Jetson Orin Nano(25W, clock 고정)에서 **125 FPS, 전체 지연 약 4.6ms, 누락 0**으로 동작합니다.
+COS는 1920×1080 영상을 CUDA로 블러 처리하는 ROS2 파이프라인입니다. 카메라와 GPU 노드를 한 프로세스에 두어 둘 사이에서 이미지를 복사하지 않고 빠르게 처리합니다. Jetson Orin Nano(25W, clock 고정)에서 **125 FPS, 전체 지연 약 4.6ms, 누락 0**으로 동작합니다.
 
 > [!TIP]
 > ROS2 없이 CUDA explicit stream기반 Blur기능만 필요하다면 CUDA 라이브러리 **[cos_core](docs/library.md)** 를 따로 사용할 수 있습니다.
@@ -38,12 +37,14 @@ ROS2 Humble 또는 Jazzy와 OpenCV(`libopencv-dev`)가 필요합니다. CUDA가 
 
 > [!NOTE]
 > Jetson에서는 빌드 전에 `export PATH=/usr/local/cuda/bin:$PATH`를 실행하세요. `nvcc (Nvidia CUDA compiler)`를 찾지 못하면 GPU 노드를 빌드하지 않습니다.
+>
+> OpenCV는 `sudo apt install libopencv-dev=4.6.0+dfsg-13.1ubuntu1`로 설치하세요. 버전을 빼면 NVIDIA의 4.8이 선택되면서 이미 설치된 OpenCV 개발 패키지가 지워질 수 있습니다.
 
-기본 노드 빌드 명령어
+기본 노드 빌드 명령어 (Jazzy라면 `humble`을 `jazzy`로 바꿉니다)
 ```bash
 git clone https://github.com/ilfpns/Cos.git
 cd Cos
-source /opt/ros/$ROS_DISTRO/setup.bash
+source /opt/ros/humble/setup.bash
 colcon build --base-paths src --symlink-install
 source install/setup.bash
 ```
@@ -72,6 +73,7 @@ CPU 단일 스레드 → GPU 비교입니다. 측정 조건은 [성능 문서](d
 - **카메라와 GPU 노드 사이 복사 없음**: 두 노드를 한 프로세스에 두고 이미지 대신 주소만 넘깁니다. 8ms 주기에서 카메라부터 콜백까지 7.7~17.2ms 걸리던 구간이 0.1ms로 줄었습니다.
 - **분리형 블러**: 11×11 블러를 가로와 세로로 나눠, 픽셀마다 읽는 값이 121개에서 22개로 줄었습니다.
 - **ROS2와 분리된 라이브러리**: `cos_core`는 ROS2 없이 `find_package(cos_core)`로 연결합니다. 크기와 반경은 `BlurConfig`로 정합니다.
+- **바꿔 끼우는 커널**: 직접 만든 CUDA 커널을 `BlurWorker`에 넘기면 블러 대신 실행합니다. 큐, stream, 메모리 관리는 그대로 씁니다. [사용법](docs/library.md#커스텀-커널)
 - **밀리지 않는 큐**: 처리가 늦어지면 오래된 프레임부터 버려 지연이 쌓이지 않게 합니다.
 - **CPU로도 실행**: GPU 노드가 없으면 launch 파일이 CPU 노드를 대신 띄웁니다.
 

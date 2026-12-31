@@ -37,12 +37,14 @@ Requires ROS2 Humble or Jazzy, and OpenCV (`libopencv-dev`). Without CUDA, only 
 
 > [!NOTE]
 > On a Jetson, run `export PATH=/usr/local/cuda/bin:$PATH` before building. If `nvcc` (the NVIDIA CUDA compiler) is not found, the GPU node is not built.
+>
+> Install OpenCV with `sudo apt install libopencv-dev=4.6.0+dfsg-13.1ubuntu1`. Without the version, NVIDIA's 4.8 is selected and OpenCV development packages you already have may be removed.
 
-Build the nodes:
+Build the nodes (on Jazzy, replace `humble` with `jazzy`):
 ```bash
 git clone https://github.com/ilfpns/Cos.git
 cd Cos
-source /opt/ros/$ROS_DISTRO/setup.bash
+source /opt/ros/humble/setup.bash
 colcon build --base-paths src --symlink-install
 source install/setup.bash
 ```
@@ -71,6 +73,7 @@ Single-threaded CPU → GPU. See [Performance](docs/en/performance.md) for the m
 - **No copy between the camera and GPU nodes**: both nodes run in one process and pass a pointer instead of the image. At an 8ms period, the time from camera to callback fell from 7.7–17.2ms to 0.1ms.
 - **Separable blur**: the 11×11 blur is split into a horizontal and a vertical pass, cutting reads per pixel from 121 to 22.
 - **Library independent of ROS2**: link `cos_core` with `find_package(cos_core)`, no ROS2 needed. Set the size and radius in `BlurConfig`.
+- **Swappable kernel**: pass your own CUDA kernel to `BlurWorker` and it runs instead of the blur, with the same queue, streams and memory management. [How to use it](docs/en/library.md#custom-kernel)
 - **Bounded queue**: when processing falls behind, the oldest frames are dropped so latency does not build up.
 - **CPU fallback**: if the GPU node was not built, the launch file starts the CPU node instead.
 

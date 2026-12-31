@@ -52,3 +52,39 @@ int main() {
 - The callback runs on the `BlurWorker` thread.
 - An invalid config or a frame of the wrong size throws `std::invalid_argument`.
 - A CUDA error during processing is thrown from the next `push()` or `finish()`.
+
+## Custom kernel
+
+Pass a function as the third argument of `BlurWorker` and it runs instead of the blur. Without it, the blur runs. The file containing the kernel must be a `.cu` file.
+
+```cpp
+#include <cuda_runtime.h>
+#include <cos_core/blurWorker.hpp>
+
+__global__ void invertKernel(const uint8_t* in, uint8_t* out, int width, int height) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < width * height) {
+        out[i] = 255 - in[i * 3];
+    }
+}
+
+void runInvert(const GpuFrame& f) {
+    int block = (f.width * f.height + 255) / 256;
+    invertKernel<<<block, 256, 0, f.stream>>>(f.in, f.out, f.width, f.height);
+}
+```
+
+```cpp
+BlurWorker worker(config, onFrame, runInvert);
+```
+
+| `GpuFrame` | Description |
+|---|---|
+| `in` | RGB input, 3 bytes per pixel |
+| `out` | Output, 1 byte per pixel |
+| `temp` | Buffer for intermediate results, one `float` per pixel |
+| `width`, `height` | Image size |
+| `stream` | The stream to launch the kernel on. Always use this one |
+
+- Only single-channel output is supported.
+- An exception thrown by the function comes out of the next `push()` or `finish()`.
