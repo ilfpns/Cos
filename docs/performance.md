@@ -1,3 +1,8 @@
+<div align="right">
+  <a href="performance.md"><img alt="한국어" src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-FF4F1F?style=flat-square"></a>
+  <a href="en/performance.md"><img alt="English" src="https://img.shields.io/badge/English-30363D?style=flat-square"></a>
+</div>
+
 # 성능
 
 Jetson Orin Nano, 25W, clock 고정, 1920×1080에서 `cpuCompute`와 `gpuIntra`를 비교했습니다. CPU 쪽은 단일 스레드입니다.

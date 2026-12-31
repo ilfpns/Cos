@@ -1,3 +1,8 @@
+<div align="right">
+  <a href="library.md"><img alt="한국어" src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-FF4F1F?style=flat-square"></a>
+  <a href="en/library.md"><img alt="English" src="https://img.shields.io/badge/English-30363D?style=flat-square"></a>
+</div>
+
 # 라이브러리로 쓰기
 
 `cos_core`는 ROS2에 의존하지 않습니다. 빌드하고 원하는 위치에 설치합니다.

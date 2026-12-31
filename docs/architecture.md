@@ -1,3 +1,8 @@
+<div align="right">
+  <a href="architecture.md"><img alt="한국어" src="https://img.shields.io/badge/%ED%95%9C%EA%B5%AD%EC%96%B4-FF4F1F?style=flat-square"></a>
+  <a href="en/architecture.md"><img alt="English" src="https://img.shields.io/badge/English-30363D?style=flat-square"></a>
+</div>
+
 # 구조
 
 ## ROS2 노드
