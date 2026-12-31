@@ -15,13 +15,8 @@ endif()
 find_package(CUDAToolkit REQUIRED)
 find_package(Threads REQUIRED)
 
-# src 아래의 .cpp / .cu 를 전부 자동으로 포함
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/main/*.cpp src/main/*.cu)
+add_subdirectory(src/cos_core)
 
-add_executable(CUDA_ROS2 ${SOURCES})
+add_executable(CUDA_ROS2 src/cos_core/examples/fileBlur.cu)
 
-target_include_directories(CUDA_ROS2 PRIVATE
-    src/main
-)
-
-target_link_libraries(CUDA_ROS2 PRIVATE CUDA::cudart Threads::Threads)
+target_link_libraries(CUDA_ROS2 PRIVATE cos_core)

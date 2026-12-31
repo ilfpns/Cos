@@ -3,9 +3,9 @@
 <package format="3">
   <name>cos_core</name>
   <version>0.1.0</version>
-  <description>Image blur library with CPU and CUDA backends</description>
-  <maintainer email="cos@todo.todo">cos</maintainer>
-  <license>TODO: License declaration</license>
+  <description>CUDA image blur pipeline with overlapped streams</description>
+  <maintainer email="141199911+ilfpns@users.noreply.github.com">ilfpns</maintainer>
+  <license>MIT</license>
 
   <buildtool_depend>cmake</buildtool_depend>
 

@@ -1,52 +1,119 @@
-# COS
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/logo-light.svg">
+    <img alt="COS" src="docs/images/logo-light.svg" width="50%">
+  </picture>
+</div>
 
-**CUDA stream을 겹쳐 돌려 1920×1080 영상을 처리하는 파이프라인**입니다. 여러 프레임의 복사와 연산을 동시에 진행해 GPU 대기 시간을 줄입니다. 지금은 파일로 받은 프레임을 흑백 블러로 처리하며, 이후 ROS2 카메라 노드와 Jetson Orin Nano로 옮기는 것이 목표입니다.
+<div align="center">
+  <h3>카메라에서 GPU 노드까지 복사 없이 넘기는 ROS2 + CUDA 블러 파이프라인</h3>
+</div>
 
-![C++](https://img.shields.io/badge/C++-20-00599C?style=flat-square&logo=cplusplus&logoColor=white)
-![CUDA](https://img.shields.io/badge/CUDA-GPU-76B900?style=flat-square&logo=nvidia&logoColor=white)
-![CMake](https://img.shields.io/badge/CMake-3.20+-064F8C?style=flat-square&logo=cmake&logoColor=white)
+<div align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-FF4F1F?style=flat-square"></a>
+  <img alt="C++20" src="https://img.shields.io/badge/C++-20-00599C?style=flat-square&logo=cplusplus&logoColor=white">
+  <img alt="CUDA GPU, Nsight" src="https://img.shields.io/badge/CUDA-GPU%20%7C%20Nsight-76B900?style=flat-square&logo=nvidia&logoColor=white">
+  <img alt="ROS2 Humble, Jazzy" src="https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314E?style=flat-square&logo=ros&logoColor=white">
+</div>
 
----
+<br>
 
-## 구조
+COS는 1920×1080 영상을 CUDA로 블러 처리하는 ROS2 파이프라인입니다. 카메라와 GPU 노드를 한 프로세스에 두어 둘 사이에서 이미지를 복사하지 않고 빠르게 처리합니다. Jetson Orin Nano(25W, clock 고정)에서 **125 FPS, 전체 지연 약 4.6ms, 누락 0**으로 동작합니다.
 
-[![COS 블러 파이프라인 구조](docs/architecture.png)](docs/architecture.pdf)
+> [!TIP]
+> ROS2 없이 CUDA explicit stream기반 Blur기능만 필요하다면 CUDA 라이브러리 **[cos_core](docs/library.md)** 를 따로 사용할 수 있습니다.
 
-![COS ROS2 노드 구조](docs/ros2_architecture.png)
+## 빠른 시작
 
-프레임 `i`는 `i % 3`번 stream이 맡고, 각 stream은 아래 순서로 처리합니다.
+ROS2 Humble 또는 Jazzy가 필요합니다. CUDA가 없으면 CPU 노드만 빌드하고 CPU로 실행합니다.
+- Local env : Humble
+- Jetson testing env : Jazzy
 
+> [!NOTE]
+> Jetson에서는 빌드 전에 `export PATH=/usr/local/cuda/bin:$PATH`를 실행하세요. `nvcc (Nvidia CUDA compiler)`를 찾지 못하면 GPU 노드를 빌드하지 않습니다.
+
+기본 노드 빌드 명령어
+```bash
+git clone https://github.com/ilfpns/Cos.git
+cd Cos
+source /opt/ros/$ROS_DISTRO/setup.bash
+colcon build --base-paths src --symlink-install
+source install/setup.bash
 ```
-frame → hostIn (pinned) → devIn → 가로 블러 → devTemp → 세로 블러 → devOut → hostOut (pinned) → result
+
+가지고 있는 영상을 입력 파일로 바꾸고 실행합니다.
+
+```bash
+ffmpeg -i input.mp4 -s 1920x1080 -pix_fmt rgb24 -f rawvideo ~/input.rgb
+ros2 launch cos_blur main.launch.py
 ```
 
-| 구성 | 역할 |
-|---|---|
-| `BlurPipeline` | 프레임을 stream 3개에 돌아가며 넘기고, 끝난 프레임마다 콜백을 호출 |
-| `FrameStream` | stream 하나와 버퍼를 소유. 생성자에서 할당하고 소멸자에서 해제 (RAII) |
-| `horizontalKernel` | RGB를 흑백으로 바꾸면서 가로 방향 평균 |
-| `verticalKernel` | 세로 방향 평균 |
+실행 인자와 파라미터는 [실행 문서](docs/usage.md)에 있습니다.
 
-- **Pinned memory**: `cudaMallocHost`로 할당해 `cudaMemcpyAsync`가 CPU를 막지 않게 했습니다.
-- **분리형 블러**: 픽셀마다 121개를 읽던 11×11 블러를 가로 11개, 세로 11개로 나눴습니다.
+## 성능
 
+CPU 단일 스레드 → GPU 비교입니다. 측정 조건은 [성능 문서](docs/performance.md)에 있습니다.
+
+| 카메라 주기 | 전체 지연 p50 | 처리 시간 p50 | FPS | 누락 |
+|---|---|---|---|---|
+| 33ms | 154.8 → **4.7ms** | 101.2 → **3.1ms** | 9.6 → **30.3** | 68% → **0** |
+| 16ms | 129.3 → **4.8ms** | 101.1 → **3.1ms** | 9.7 → **62.5** | 85% → **0** |
+| 8ms | 117.6 → **4.6ms** | 100.9 → **2.9ms** | 9.6 → **125** | 92% → **0** |
+
+## 특징
+
+- **카메라와 GPU 노드 사이 복사 없음**: 두 노드를 한 프로세스에 두고 이미지 대신 주소만 넘깁니다. 8ms 주기에서 카메라부터 콜백까지 7.7~17.2ms 걸리던 구간이 0.1ms로 줄었습니다.
+- **분리형 블러**: 11×11 블러를 가로와 세로로 나눠, 픽셀마다 읽는 값이 121개에서 22개로 줄었습니다.
+- **ROS2와 분리된 라이브러리**: `cos_core`는 ROS2 없이 `find_package(cos_core)`로 연결합니다. 크기와 반경은 `BlurConfig`로 정합니다.
+- **밀리지 않는 큐**: 처리가 늦어지면 오래된 프레임부터 버려 지연이 쌓이지 않게 합니다.
+- **CPU로도 실행**: GPU 노드가 없으면 launch 파일이 CPU 노드를 대신 띄웁니다.
+
+## 라이브러리로 쓰기
+
+RGB 프레임을 넣으면 흑백 블러 결과가 콜백으로 나옵니다. 설치 방법은 [라이브러리 문서](docs/library.md)에 있습니다.
+
+```cpp
+#include <cos_core/blurWorker.hpp>
+#include <iostream>
+
+int main() {
+    BlurConfig config;
+    config.width = 1280;
+    config.height = 720;
+    config.radius = 7;
+
+    BlurWorker blur(config, [](uint64_t id, std::vector<uint8_t> image) {
+        std::cout << id << ": " << image.size() << " bytes\n";
+    });
+
+    std::vector<uint8_t> frame(1280 * 720 * 3);
+    blur.push(0, frame);
+    blur.finish();
+}
 ```
-src/main/
-├─ main.cu              입력 읽기, 파이프라인 실행, 결과 저장
-├─ main.hpp             해상도, stream 수, 블러 반경 설정
-├─ pipeline/            BlurPipeline, FrameStream
-└─ deviceFunc/          CUDA kernel
-```
 
----
+## 문서
+
+- [실행](docs/usage.md): 입력 준비, launch 인자, 파라미터, CUDA만 실행하기
+- [라이브러리](docs/library.md): `cos_core` 설치와 `BlurConfig`
+- [구조](docs/architecture.md): 노드, CUDA 파이프라인, 폴더
+- [성능](docs/performance.md): 측정 조건과 병목을 찾은 과정
+
+## 현재 한계
+
+- `camera`와 `cpuCompute`는 1920×1080만 지원하고, `cpuCompute`의 블러 반경은 5로 고정되어 있습니다.
+- 실행 중에 이미지 크기가 바뀌면 그 프레임은 처리하지 않습니다.
+- `camera`는 실제 카메라가 아니라 파일을 읽습니다.
 
 ## 개발 환경
 
 | 항목 | 값 |
 |---|---|
-| 호스트 | MacBook (Apple Silicon) + UTM 5 (QEMU 가상화) |
-| OS | Ubuntu 22.04.5 LTS arm64 (Server + ubuntu-desktop) |
-| VM 사양 | RAM 8GB, CPU 4코어, 디스크 64GB (LVM 없음) |
-| ROS2 | Humble (`ros-humble-desktop`, `ros-dev-tools`) |
-| CUDA 실행 | Google Colab |
-| 타깃 보드 | Jetson Orin Nano (JetPack 6, Ubuntu 22.04) |
+| 타깃 보드 | Jetson Orin Nano, Ubuntu 24.04, ROS2 Jazzy, CUDA 13.2 |
+| 개발 VM | MacBook (Apple Silicon) + UTM 5, Ubuntu 22.04 arm64, ROS2 Humble |
+| CUDA 단독 실행 | Google Colab |
+
+## 라이선스
+
+[MIT](LICENSE)

@@ -1,0 +1,8 @@
+set(COS_CORE_HAS_CUDA @COS_CORE_HAS_CUDA@)
+
+if(COS_CORE_HAS_CUDA)
+  include(CMakeFindDependencyMacro)
+  find_dependency(CUDAToolkit)
+  find_dependency(Threads)
+  include("${CMAKE_CURRENT_LIST_DIR}/cos_coreTargets.cmake")
+endif()
