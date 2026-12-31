@@ -31,7 +31,7 @@ COS is a ROS2 pipeline that blurs 1920×1080 video with CUDA. The camera and GPU
 
 ## Quickstart
 
-Requires ROS2 Humble or Jazzy. Without CUDA, only the CPU node is built and the pipeline runs on the CPU.
+Requires ROS2 Humble or Jazzy, and OpenCV (`libopencv-dev`). Without CUDA, only the CPU node is built and the pipeline runs on the CPU.
 - Local env : Humble
 - Jetson testing env : Jazzy
 
@@ -47,11 +47,11 @@ colcon build --base-paths src --symlink-install
 source install/setup.bash
 ```
 
-Convert any video into an input file and launch:
+Launch with a video file or a webcam:
 
 ```bash
-ffmpeg -i input.mp4 -s 1920x1080 -pix_fmt rgb24 -f rawvideo ~/input.rgb
-ros2 launch cos_blur main.launch.py
+ros2 launch cos_blur main.launch.py path:=$HOME/input.mp4
+ros2 launch cos_blur main.launch.py path:=/dev/video0
 ```
 
 Launch arguments and parameters are listed in [Usage](docs/en/usage.md).
@@ -107,7 +107,7 @@ int main() {
 
 ## Roadmap
 
-- `camera` and `cpuCompute` currently support only 1920×1080; make the blur radius of `cpuCompute` configurable
+- `cpuCompute` currently supports only 1920×1080; make its blur radius configurable
 - Process frames whose image size changes at runtime
   
 ## Development environment

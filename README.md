@@ -32,7 +32,7 @@ COS는 1920×1080 영상을 CUDA로 블러 처리하는 ROS2 파이프라인입�
 
 ## 빠른 시작
 
-ROS2 Humble 또는 Jazzy가 필요합니다. CUDA가 없으면 CPU 노드만 빌드하고 CPU로 실행합니다.
+ROS2 Humble 또는 Jazzy와 OpenCV(`libopencv-dev`)가 필요합니다. CUDA가 없으면 CPU 노드만 빌드하고 CPU로 실행합니다.
 - Local env : Humble
 - Jetson testing env : Jazzy
 
@@ -48,11 +48,11 @@ colcon build --base-paths src --symlink-install
 source install/setup.bash
 ```
 
-가지고 있는 영상을 입력 파일로 바꾸고 실행합니다.
+영상 파일이나 웹캠을 넣어 실행합니다.
 
 ```bash
-ffmpeg -i input.mp4 -s 1920x1080 -pix_fmt rgb24 -f rawvideo ~/input.rgb
-ros2 launch cos_blur main.launch.py
+ros2 launch cos_blur main.launch.py path:=$HOME/input.mp4
+ros2 launch cos_blur main.launch.py path:=/dev/video0
 ```
 
 실행 인자와 파라미터는 [실행 문서](docs/usage.md)에 있습니다.
@@ -108,7 +108,7 @@ int main() {
 
 ## 업데이트 계획 
 
-- `camera`와 `cpuCompute`는 1920×1080만 지원하고, `cpuCompute`의 블러 반경 가변 인자 도입
+- `cpuCompute`는 1920×1080만 지원하고, `cpuCompute`의 블러 반경 가변 인자 도입
 - 실행 중 바뀌는 이미지 크기에 따른 프레임은 처리
   
 ## 개발 환경

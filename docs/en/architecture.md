@@ -13,7 +13,7 @@ The diagram is labeled in Korean. Its measurements, `blur.launch.py` and `intra.
 
 | Executable | Role |
 |---|---|
-| `camera` | Publishes frames read from a file to `image_raw` |
+| `camera` | Publishes frames read from a webcam or a file to `image_raw` |
 | `cpuCompute` | Single-threaded CPU blur (baseline) |
 | `gpuIntra` | Runs the `Camera` and `gpuWorker` nodes in one process. Receiving and processing use separate threads, with 3 streams. The queue holds up to 2 frames and drops the oldest when it falls behind |
 | `measure` | Subscribes to `image_blur` and prints latency p50, p99, FPS and drops every 300 frames |

@@ -13,7 +13,7 @@
 
 | 실행 파일 | 역할 |
 |---|---|
-| `camera` | 파일에서 읽은 프레임을 `image_raw`로 발행 |
+| `camera` | 웹캠이나 파일에서 읽은 프레임을 `image_raw`로 발행 |
 | `cpuCompute` | CPU 단일 스레드 블러 (비교 기준) |
 | `gpuIntra` | `Camera`와 `gpuWorker` 노드를 한 프로세스에서 실행. 받는 스레드와 처리 스레드를 나누고 stream 3개를 사용. 큐는 최대 2장이며 밀리면 오래된 것부터 버림 |
 | `measure` | `image_blur`를 받아 300장마다 지연 p50, p99, FPS, 누락을 출력 |

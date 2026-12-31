@@ -1,5 +1,6 @@
 #include "header/gpuWorker.hpp"
 #include <exception>
+#include <utility>
 #include "header/exception.hpp"
 
 gpuWorker::gpuWorker(const rclcpp::NodeOptions& options)
@@ -10,13 +11,14 @@ gpuWorker::gpuWorker(const rclcpp::NodeOptions& options)
 
   pub_ = create_publisher<Image>("image_blur", imageQos());
   sub_ = create_subscription<Image>(
-      "image_raw", imageQos(), [this](Image::UniquePtr in) {
+      "image_raw", imageQos().best_effort(), [this](Image::UniquePtr in) {
         callback(std::move(in));
       });
 }
 
 void gpuWorker::callback(Image::UniquePtr in) {
-  if (in->encoding != "rgb8" || in->step != in->width * 3 ||
+  bool bgr = in->encoding == "bgr8";
+  if ((!bgr && in->encoding != "rgb8") || in->step != in->width * 3 ||
       in->data.size() != (size_t)in->step * in->height) {
     RCLCPP_WARN(get_logger(), "unsupported image: %ux%u %s", in->width,
                 in->height, in->encoding.c_str());
@@ -35,6 +37,12 @@ void gpuWorker::callback(Image::UniquePtr in) {
   {
     std::lock_guard<std::mutex> lock(pendingMutex_);
     pending_[id] = {in->header, BlurTime::Clock::now()};
+  }
+
+  if (bgr) {
+    for (size_t i = 0; i < in->data.size(); i += 3) {
+      std::swap(in->data[i], in->data[i + 2]);
+    }
   }
 
   try {

@@ -2,7 +2,7 @@ import os
 from ament_index_python.packages import get_package_prefix
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, Shutdown
-from launch.conditions import UnlessCondition
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 
@@ -20,7 +20,16 @@ def generate_launch_description():
         "path": LaunchConfiguration("path"),
         "period_ms": LaunchConfiguration("period_ms"),
     }]
-    is_intra = PythonExpression(["'", compute, "' == 'gpuIntra'"])
+    intra_params = {
+        "use_camera": LaunchConfiguration("use_camera"),
+        "width": LaunchConfiguration("width"),
+        "height": LaunchConfiguration("height"),
+    }
+    cpu_size = {"width": 1920, "height": 1080}
+    run_camera = PythonExpression([
+        "'", compute, "' == 'cpuCompute' and '",
+        LaunchConfiguration("use_camera"), "' == 'true'"])
+    remap = [("image_raw", LaunchConfiguration("image_topic"))]
 
     return LaunchDescription([
         DeclareLaunchArgument(
@@ -30,10 +39,17 @@ def generate_launch_description():
         DeclareLaunchArgument(
             "path", default_value=os.path.expanduser("~/input.rgb")),
         DeclareLaunchArgument("period_ms", default_value="33"),
+        DeclareLaunchArgument("width", default_value="0"),
+        DeclareLaunchArgument("height", default_value="0"),
+        DeclareLaunchArgument(
+            "use_camera", default_value="true", choices=["true", "false"]),
+        DeclareLaunchArgument("image_topic", default_value="image_raw"),
         Node(package="cos_blur", executable="camera", output="screen",
-             parameters=camera_params, condition=UnlessCondition(is_intra),
-             on_exit=Shutdown()),
+             parameters=camera_params + [cpu_size],
+             condition=IfCondition(run_camera),
+             remappings=remap, on_exit=Shutdown()),
         Node(package="cos_blur", executable=compute, output="screen",
-             parameters=camera_params, on_exit=Shutdown()),
+             parameters=camera_params + [intra_params],
+             remappings=remap, on_exit=Shutdown()),
         Node(package="cos_blur", executable="measure", output="screen"),
     ])

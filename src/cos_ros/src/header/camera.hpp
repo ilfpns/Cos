@@ -1,7 +1,8 @@
 #ifndef CAMERA
 #define CAMERA
 
-#include <vector>
+#include <opencv2/core.hpp>
+#include <opencv2/videoio.hpp>
 #include "imageQos.hpp"
 
 class Camera : public rclcpp::Node {
@@ -11,11 +12,20 @@ class Camera : public rclcpp::Node {
  private:
   using Image = sensor_msgs::msg::Image;
 
+  bool open();
   void onTimer();
-  bool readFrame(std::vector<uint8_t>& data);
+  bool readFrame(Image& msg);
+  bool readRaw(Image& msg);
+  bool readVideo(Image& msg);
 
+  std::string path_;
+  int width_;
+  int height_;
+  bool raw_;
   int count_ = 0;
   std::ifstream file_;
+  cv::VideoCapture video_;
+  cv::Mat frame_;
   rclcpp::Publisher<Image>::SharedPtr pub_;
   rclcpp::TimerBase::SharedPtr timer_;
 };
