@@ -2,7 +2,7 @@
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
   <name>cos_blur</name>
-  <version>0.0.0</version>
+  <version>1.0.0</version>
   <description>ROS2 nodes that blur camera images with cos_core</description>
   <maintainer email="141199911+ilfpns@users.noreply.github.com">ilfpns</maintainer>
   <license>MIT</license>

@@ -16,6 +16,7 @@
 </div>
 
 <div align="center">
+  <img alt="Version 1.0" src="https://img.shields.io/badge/version-1.0-FF4F1F?style=flat-square">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-FF4F1F?style=flat-square"></a>
   <img alt="C++20" src="https://img.shields.io/badge/C++-20-00599C?style=flat-square&logo=cplusplus&logoColor=white">
   <img alt="CUDA GPU, Nsight" src="https://img.shields.io/badge/CUDA-GPU%20%7C%20Nsight-76B900?style=flat-square&logo=nvidia&logoColor=white">
