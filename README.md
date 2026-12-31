@@ -24,7 +24,8 @@
 
 <br>
 
-COS는 1920×1080 영상을 CUDA로 블러 처리하는 ROS2 파이프라인입니다. 카메라와 GPU 노드를 한 프로세스에 두어 둘 사이에서 이미지를 복사하지 않고 빠르게 처리합니다. Jetson Orin Nano(25W, clock 고정)에서 **125 FPS, 전체 지연 약 4.6ms, 누락 0**으로 동작합니다.
+COS는 1920×1080 영상을 CUDA로 블러 처리하는 ROS2 파이프라인입니다. 카메라와 GPU 노드를 한 프로세스에 두어 둘 사이에서 이미지를 복사하지 않고 빠르게 처리합니다. 
+Jetson Orin Nano(25W, clock 고정)에서 **125 FPS, 전체 지연 약 4.6ms, 누락 0**으로 동작합니다.
 
 > [!TIP]
 > ROS2 없이 CUDA explicit stream기반 Blur기능만 필요하다면 CUDA 라이브러리 **[cos_core](docs/library.md)** 를 따로 사용할 수 있습니다.
